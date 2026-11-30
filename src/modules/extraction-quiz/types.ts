@@ -153,6 +153,8 @@ export type LearningActionReviewPayload = {
   evaluation?: "correct" | "partial" | "incorrect";
   feedback?: string;
   ideal_answer?: string;
+  /** Comparison tables + "This can be the same" when notes support a related concept. */
+  related_teaching?: string;
 };
 
 // Explicit UI action that drives the learning flow without an LLM classifier
@@ -162,7 +164,8 @@ export type LearningAction =
   | "next_question"
   | "submit_answer"
   | "explain"
-  | "review";
+  | "review"
+  | "related_teaching";
 
 export type LearningActionInput = {
   message: string;

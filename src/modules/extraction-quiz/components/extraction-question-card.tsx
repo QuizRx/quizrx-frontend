@@ -125,6 +125,30 @@ export function ExtractionQuestionCard({
     await submitFeedback(buildMcqFeedbackInput(index), attempt.id, {
       silent: true,
     });
+    // Related comparison tables (same feature as Tutor / Practice Studio).
+    const wasCorrect = question.choices[index] === question.answer;
+    try {
+      const response = await runLearningAction({
+        message: question.question,
+        experience,
+        topicId: attempt.chainId,
+        topicDisplayName: findChainById(attempt.chainId)?.label ?? null,
+        sessionId,
+        action: "related_teaching",
+        currentQuestionId: question.dp_id,
+      });
+      const related =
+        (response.payload as { related_teaching?: string } | null)
+          ?.related_teaching ?? "";
+      if (related) {
+        recordReview(attempt.id, {
+          evaluation: wasCorrect ? "correct" : "incorrect",
+          relatedTeaching: related,
+        });
+      }
+    } catch {
+      // Related teaching is optional — never block the answer flow.
+    }
     setSubmitting(false);
   };
 
@@ -154,6 +178,7 @@ export function ExtractionQuestionCard({
           evaluation: p?.evaluation ?? "partial",
           feedback: p?.feedback,
           idealAnswer: p?.ideal_answer,
+          relatedTeaching: p?.related_teaching,
         });
       } else {
         // friendly_error / unexpected shape: still close the loop with any
@@ -272,6 +297,16 @@ export function ExtractionQuestionCard({
                   </MarkdownText>
                 </div>
               )}
+              {attempt.review.relatedTeaching && (
+                <div className="mt-4 rounded-lg border border-zinc-200 bg-white p-3">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
+                    Related — this can be the same
+                  </p>
+                  <MarkdownText className="text-sm text-zinc-700">
+                    {attempt.review.relatedTeaching}
+                  </MarkdownText>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -371,6 +406,17 @@ export function ExtractionQuestionCard({
             </MarkdownText>
           </div>
         )
+      )}
+
+      {isAnswered && !isShortAnswer && attempt.review?.relatedTeaching && (
+        <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
+            Related — this can be the same
+          </p>
+          <MarkdownText className="text-sm text-zinc-700">
+            {attempt.review.relatedTeaching}
+          </MarkdownText>
+        </div>
       )}
 
       {isAnswered && (

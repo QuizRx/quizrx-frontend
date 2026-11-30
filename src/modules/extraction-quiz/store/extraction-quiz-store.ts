@@ -13,6 +13,8 @@ export type ExtractionReview = {
   evaluation: "correct" | "partial" | "incorrect";
   feedback?: string;
   idealAnswer?: string;
+  /** Related-concept tables shown after Practice Studio / Reasoning answers. */
+  relatedTeaching?: string;
 };
 
 export type ExtractionAttempt = {
