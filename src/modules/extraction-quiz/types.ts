@@ -139,9 +139,17 @@ export type LearningActionQuestionPayload = {
   topic_id?: string | null;
 };
 
+/** Complete Knowledge Note(s) an AI answer was grounded in (A/B pilot). */
+export type LearningKnowledgeContext = {
+  mode: "complete_note";
+  topics: string[];
+  noteCount: number;
+};
+
 export type LearningActionTextPayload = {
   text: string;
   question_id?: string;
+  knowledge_context?: LearningKnowledgeContext;
 };
 
 // The `question_review` payload for a graded Practice Studio short answer
@@ -155,6 +163,7 @@ export type LearningActionReviewPayload = {
   ideal_answer?: string;
   /** Comparison tables + "This can be the same" when notes support a related concept. */
   related_teaching?: string;
+  knowledge_context?: LearningKnowledgeContext;
 };
 
 // Explicit UI action that drives the learning flow without an LLM classifier

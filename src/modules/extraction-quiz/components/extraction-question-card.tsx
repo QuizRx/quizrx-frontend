@@ -13,6 +13,7 @@ import { useExtractionQuiz } from "../hooks/use-extraction-quiz";
 import { useLearningAction } from "../hooks/use-learning-action";
 import type { ReportReason } from "../data/report-reasons";
 import type { LearningActionReviewPayload, QuestionFeedbackInput } from "../types";
+import { KnowledgeContextBadge } from "./knowledge-context-badge";
 import { MarkdownText } from "./markdown-text";
 import { ReportQuestionDialog } from "./report-question-dialog";
 
@@ -137,13 +138,16 @@ export function ExtractionQuestionCard({
         action: "related_teaching",
         currentQuestionId: question.dp_id,
       });
-      const related =
-        (response.payload as { related_teaching?: string } | null)
-          ?.related_teaching ?? "";
+      const payload = response.payload as {
+        related_teaching?: string;
+        knowledge_context?: LearningActionReviewPayload["knowledge_context"];
+      } | null;
+      const related = payload?.related_teaching ?? "";
       if (related) {
         recordReview(attempt.id, {
           evaluation: wasCorrect ? "correct" : "incorrect",
           relatedTeaching: related,
+          relatedContext: payload?.knowledge_context,
         });
       }
     } catch {
@@ -179,6 +183,7 @@ export function ExtractionQuestionCard({
           feedback: p?.feedback,
           idealAnswer: p?.ideal_answer,
           relatedTeaching: p?.related_teaching,
+          relatedContext: p?.knowledge_context,
         });
       } else {
         // friendly_error / unexpected shape: still close the loop with any
@@ -305,6 +310,10 @@ export function ExtractionQuestionCard({
                   <MarkdownText className="text-sm text-zinc-700">
                     {attempt.review.relatedTeaching}
                   </MarkdownText>
+                  <KnowledgeContextBadge
+                    context={attempt.review.relatedContext}
+                    className="mt-2"
+                  />
                 </div>
               )}
             </div>
@@ -416,6 +425,10 @@ export function ExtractionQuestionCard({
           <MarkdownText className="text-sm text-zinc-700">
             {attempt.review.relatedTeaching}
           </MarkdownText>
+          <KnowledgeContextBadge
+            context={attempt.review.relatedContext}
+            className="mt-2"
+          />
         </div>
       )}
 

@@ -3,6 +3,7 @@
 import { ArrowUp, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/core/lib/utils";
+import { KnowledgeContextBadge } from "@/modules/extraction-quiz/components/knowledge-context-badge";
 import { MarkdownText } from "@/modules/extraction-quiz/components/markdown-text";
 import { getModeMeta } from "@/modules/extraction-quiz/data/learning-modes";
 import { TUTOR_STARTER_PROMPTS } from "@/modules/extraction-quiz/data/suggested-prompts";
@@ -76,9 +77,10 @@ export function TutorView({ active }: { active: boolean }) {
         isFirstTurn: prior.length === 0,
         history: toHistory(prior),
       });
-      const reply = (response.payload as LearningActionTextPayload | null)?.text;
+      const payload = response.payload as LearningActionTextPayload | null;
+      const reply = payload?.text;
       if (response.responseType !== "friendly_error" && reply) {
-        appendAssistant(reply);
+        appendAssistant(reply, payload?.knowledge_context ?? null);
       } else {
         appendSystem(TUTOR_ERROR, "tutor");
       }
@@ -181,6 +183,10 @@ function TutorMessage({ entry }: { entry: ExtractionEntry }) {
           <div className="rounded-2xl rounded-bl-md border border-[var(--border)] bg-white px-4 py-3 text-[15px] text-zinc-800 shadow-sm sm:px-5 sm:py-4">
             <MarkdownText>{body}</MarkdownText>
           </div>
+          <KnowledgeContextBadge
+            context={entry.knowledgeContext}
+            className="mt-1.5 pl-1"
+          />
           {grounded && (
             <p className="mt-1.5 flex items-center gap-1 pl-1 text-[11px] text-zinc-400">
               <ShieldCheck className="h-3 w-3" aria-hidden />

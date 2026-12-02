@@ -4,7 +4,11 @@ import {
   devtools,
   persist,
 } from "zustand/middleware";
-import type { ExtractionQuestionData, LearningExperience } from "../types";
+import type {
+  ExtractionQuestionData,
+  LearningExperience,
+  LearningKnowledgeContext,
+} from "../types";
 import type { QuestionExperience } from "../data/learning-modes";
 
 // Server grade for a Practice Studio short answer (Final Handoff §9). Set after
@@ -15,6 +19,7 @@ export type ExtractionReview = {
   idealAnswer?: string;
   /** Related-concept tables shown after Practice Studio / Reasoning answers. */
   relatedTeaching?: string;
+  relatedContext?: LearningKnowledgeContext;
 };
 
 export type ExtractionAttempt = {
@@ -58,6 +63,7 @@ export type ExtractionEntry =
       kind: "assistant";
       content: string;
       createdAt: number;
+      knowledgeContext?: LearningKnowledgeContext | null;
     };
 
 export type ModeEntries = Record<LearningExperience, ExtractionEntry[]>;
@@ -99,7 +105,10 @@ interface ExtractionQuizActions {
   setPending: (experience: LearningExperience, value: boolean) => void;
   // Tutor conversation turns.
   appendUserPrompt: (content: string) => void;
-  appendAssistant: (content: string) => void;
+  appendAssistant: (
+    content: string,
+    knowledgeContext?: LearningKnowledgeContext | null
+  ) => void;
   appendSystem: (content: string, experience?: LearningExperience) => void;
   appendAttempt: (
     chainId: string,
@@ -291,13 +300,14 @@ export const useExtractionQuizStore = create<
             })
           ),
 
-        appendAssistant: (content) =>
+        appendAssistant: (content, knowledgeContext) =>
           set((state) =>
             appendTo(state, "tutor", {
               id: generateId(),
               kind: "assistant",
               content,
               createdAt: Date.now(),
+              knowledgeContext: knowledgeContext ?? null,
             })
           ),
 
